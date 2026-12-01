@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projects &middot; Will Jordan</title>
-<meta name="description" content="Open-source work on replication, binary patching, and cluster networking.">
+<meta name="description" content="Cloud infrastructure and open-source work on database replication, observability, compression, binary patching, and cluster networking.">
 <link rel="canonical" href="https://willjordan.us/projects/">
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="Will Jordan">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Will Jordan">
 <meta property="og:title" content="Projects · Will Jordan">
-<meta property="og:description" content="Open-source work on replication, binary patching, and cluster networking.">
+<meta property="og:description" content="Cloud infrastructure and open-source work on database replication, observability, compression, binary patching, and cluster networking.">
 <meta property="og:url" content="https://willjordan.us/projects/">
 <meta name="twitter:card" content="summary">
 </head>
@@ -20,23 +20,31 @@
 <h1>Projects</h1>
 
 <h2><a href="https://kedge.dev/">Kedge</a></h2>
-<p>A globally distributed serverless compute platform, and my main project. Deploy source code or a container image over SSH or Git and get an auto-scaling HTTPS service with VM-level isolation: each request runs in its own microVM, restored from a snapshot taken mid-<code>listen()</code> in a few milliseconds.
+<p>A globally distributed cloud platform for websites, apps, and databases. Push files, code, or a container image over SSH or Git, and it goes live on a public HTTPS URL. Every app gets a built-in replicated database and runs in hardware-isolated VMs that scale to zero when idle and resume in milliseconds (1.2 ms warm, 33 ms median cold snapshot restore).
 <p>Write-up: <a href="https://kedge.dev/blog/long-live-global-heroku">Long Live Global Heroku</a>.
 
 <h2><a href="https://github.com/wjordan/syzy">syzy</a></h2>
-<p>Local-first, multi-writer replication for SQLite and Postgres. Durable object-storage backing, scale-to-zero recovery, and no single writer to serialize through.
+<p>Local-first, multi-writer replication for SQLite and Postgres. Applications read and write a local database with no network round trip and no single writer to serialize through. Committed transactions replicate across nodes and to object storage, so replicas can disconnect, scale to zero, and catch up cleanly. It runs in production as the distributed SQLite control plane for Kedge.
+
+<h2><a href="https://github.com/wjordan/pikatel">pikatel</a></h2>
+<p>A single-binary observability engine for logs, metrics, and traces backed by object storage. It ingests OTLP, Prometheus remote-write, and Loki push, packs telemetry into compact, indexed objects (using zform), and serves PromQL, LogQL, TraceQL, and MCP for Grafana or coding agents. In cross-engine benchmarks, its 8.2 MiB binary stores data at 5.6% of raw size (3x smaller than Grafana OSS or Victoria), answers queries in 38.5 ms cold / 4.8 ms warm, and runs on S3 for under $5/TB over three months.
+<p>Benchmarks: <a href="https://wjordan-pikatel-benchmarks.kedge.run">observability engine benchmarks</a>.
+
+<h2><a href="https://github.com/wjordan/zform">zform</a></h2>
+<p>A structure-aware lossless compressor with a schema-free, queryable archive format. Instead of matching flat byte windows, it infers an input&rsquo;s structure and compiles small decoding programs into the archive, preserving exact byte-for-byte roundtrips and in-place search. On structured-telemetry benchmarks, it reaches up to 89x compression on HDFS logs and 27x on GitHub Archive NDJSON, versus 16x and 13x for <code>zstd -19</code>. It serves as the storage layer for pikatel.
 
 <h2><a href="https://github.com/wjordan/presage">presage</a></h2>
-<p>A binary patcher built on the idea that most bytes which change between two builds change because something else moved. A patch is a compact plan describing what moved where, from which the decoder rebuilds a full prediction of the new file, plus a correction listing every byte the prediction got wrong. Format knowledge lives in structure modules, one per toolchain; anything no module claims falls back to an ordinary delta.
+<p>A structure-aware binary patcher for compiled executables. Rather than only aligning bytes or rewriting individual references, its toolchain modules model the compiler and linker to predict second-order changes, patching only what misses. It cuts Chrome&rsquo;s Zucchini patch in half (5.9 MB to 2.3 MB) and shrinks a Prometheus Go patch from 2.7 MB (bsdiff) to 80 KB.
 <p>Write-ups: <a href="/writing/slicing-zucchini-patches/">Slicing Chrome&rsquo;s Zucchini Patches in Half</a> and <a href="/writing/predicting-the-go-linker/">Predicting the Go Linker</a>.
 
 <h2>Smaller things</h2>
 <ul>
-<li><a href="https://github.com/wjordan/gossip-mesh">gossip-mesh</a>: low-latency message broadcast across clusters of 1 to 1000+ nodes over QUIC, with <a href="https://github.com/wjordan/memberlist-quic">memberlist-quic</a> and <a href="https://github.com/wjordan/vivaldi">vivaldi</a> alongside it
+<li><a href="https://github.com/wjordan/succession">succession</a>: transactional zero-downtime executable upgrades for Go services, with rollback and live socket handoff
+<li><a href="https://github.com/wjordan/gossip-mesh">gossip-mesh</a>: low-latency message broadcast across clusters of 1 to 1000+ nodes over QUIC, alongside <a href="https://github.com/wjordan/memberlist-quic">memberlist-quic</a> (QUIC transport for HashiCorp memberlist) and <a href="https://github.com/wjordan/vivaldi">vivaldi</a> (Vivaldi network coordinates)
 <li><a href="https://github.com/wjordan/sqlite-prefetch">sqlite-prefetch</a>: prefetches SQLite pages from remote storage, so a query over a network-backed database stops paying a round trip per page
 <li><a href="https://github.com/wjordan/objectstore">objectstore</a>: object storage interface with filesystem and S3-compatible backends for Go
-<li><a href="https://github.com/wjordan/slopfile">slopfile</a>: reproducible slop as a BuildKit frontend
-<li><a href="https://github.com/wjordan/puma-fork_eval">puma-fork_eval</a>: fork-eval Ruby code in a preloaded application process
+<li><a href="https://github.com/wjordan/slopfile">slopfile</a>: a BuildKit frontend that turns plain-English image descriptions into lockfile-pinned LLB graphs via an LLM
+<li><a href="https://github.com/wjordan/puma-fork_eval">puma-fork_eval</a>: runs one-off Ruby code in a forked, already-booted Puma worker without paying application boot time
 </ul>
 
 <p>See also <a href="/projects/past/">earlier projects</a>: games, emulation, and ROM hacking, 1998&ndash;2014.
