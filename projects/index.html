@@ -20,15 +20,15 @@
 <h1>Projects</h1>
 
 <h2><a href="https://kedge.dev/">Kedge</a></h2>
-<p>A globally distributed cloud platform for websites, apps, and databases. Push files, code, or a container image over SSH or Git, and it goes live on a public HTTPS URL. Every app gets a built-in replicated database and runs in hardware-isolated VMs that scale to zero when idle and resume in milliseconds (1.2 ms warm, 33 ms median cold snapshot restore).
+<p>A globally distributed cloud platform for websites, apps, and databases. Push files, code, or a container image over SSH or Git, and it goes live on a public HTTPS URL. Every app gets a built-in replicated database and a global CDN. Apps run in hardware-isolated VMs that scale to zero when idle and resume in milliseconds (1.2 ms warm, 33 ms median cold snapshot restore).
 <p>Write-up: <a href="https://kedge.dev/blog/long-live-global-heroku">Long Live Global Heroku</a>.
 
 <h2><a href="https://github.com/wjordan/syzy">syzy</a></h2>
 <p>Local-first, multi-writer replication for SQLite and Postgres. Applications read and write a local database with no network round trip and no single writer to serialize through. Committed transactions replicate across nodes and to object storage, so replicas can disconnect, scale to zero, and catch up cleanly. It runs in production as the distributed SQLite control plane for Kedge.
 
 <h2><a href="https://github.com/wjordan/pikatel">pikatel</a></h2>
-<p>A single-binary observability engine for logs, metrics, and traces backed by object storage. It ingests OTLP, Prometheus remote-write, and Loki push, packs telemetry into compact, indexed objects (using zform), and serves PromQL, LogQL, TraceQL, and MCP for Grafana or coding agents. In cross-engine benchmarks, its 8.2 MiB binary stores data at 5.6% of raw size (3x smaller than Grafana OSS or Victoria), answers queries in 38.5 ms cold / 4.8 ms warm, and runs on S3 for under $5/TB over three months.
-<p>Benchmarks: <a href="https://wjordan-pikatel-benchmarks.kedge.run">observability engine benchmarks</a>.
+<p>A single-binary observability engine for logs, metrics, and traces backed by object storage. It ingests OTLP, Prometheus remote-write, and Loki push, packs telemetry into compact, indexed objects, and serves PromQL, LogQL, TraceQL, and MCP for Grafana or coding agents.
+<p>In cross-engine <a href="https://wjordan-pikatel-benchmarks.kedge.run">benchmarks</a>, pikatel&rsquo;s estimated three-month cost was about a third of the next-cheapest stack&rsquo;s. Warm queries were at least 4&times; faster.
 
 <h2><a href="https://github.com/wjordan/zform">zform</a></h2>
 <p>A structure-aware lossless compressor with a schema-free, queryable archive format. Instead of matching flat byte windows, it infers an input&rsquo;s structure and compiles small decoding programs into the archive, preserving exact byte-for-byte roundtrips and in-place search. On structured-telemetry benchmarks, it reaches up to 89x compression on HDFS logs and 27x on GitHub Archive NDJSON, versus 16x and 13x for <code>zstd -19</code>. It serves as the storage layer for pikatel.
